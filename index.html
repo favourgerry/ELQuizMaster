@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elisha Quiz Master</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      color: white;
+      margin-bottom: 40px;
+      animation: fadeIn 0.6s;
+    }
+
+    .header h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 15px;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .tab:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    .tab.active {
+      background: white;
+      color: #667eea;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      animation: slideUp 0.4s;
+    }
+
+    .quiz-category {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 20px;
+    }
+
+    .quiz-category:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+    }
+
+    .quiz-category h3 {
+      font-size: 1.8em;
+      margin-bottom: 10px;
+    }
+
+    .quiz-category p {
+      opacity: 0.9;
+      font-size: 1.1em;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .question-number {
+      font-size: 1.1em;
+      color: #667eea;
+      font-weight: 600;
+    }
+
+    .score {
+      font-size: 1.1em;
+      color: #10b981;
+      font-weight: 600;
+    }
+
+    .question-text {
+      font-size: 1.6em;
+      color: #333;
+      margin-bottom: 30px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .option {
+      padding: 20px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 1.1em;
+    }
+
+    .option:hover {
+      border-color: #667eea;
+      background: #f8f9ff;
+    }
+
+    .option.selected {
+      border-color: #667eea;
+      background: #f0f3ff;
+    }
+
+    .option.correct {
+      border-color: #10b981;
+      background: #d1fae5;
+    }
+
+    .option.incorrect {
+      border-color: #ef4444;
+      background: #fee2e2;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1em;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .results {
+      text-align: center;
+    }
+
+    .results h2 {
+      font-size: 2.5em;
+      color: #667eea;
+      margin-bottom: 20px;
+    }
+
+    .results-score {
+      font-size: 3em;
+      font-weight: 700;
+      color: #10b981;
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 600;
+    }
+
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1em;
+      font-family: inherit;
+    }
+
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .custom-questions {
+      margin-top: 30px;
+    }
+
+    .custom-question-item {
+      background: #f8f9ff;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .delete-btn {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9em;
+    }
+
+    .loading {
+      text-align: center;
+      color: #667eea;
+      font-size: 1.2em;
+      padding: 40px;
+    }
+
+    .hidden { display: none; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { 
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to { 
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .header h1 { font-size: 2em; }
+      .question-text { font-size: 1.3em; }
+      .card { padding: 25px; }
+      .quiz-category { padding: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎯 Elisha Quiz Master</h1>
+      <p>Test your knowledge with real-time quizzes</p>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="tab active" onclick="showTab('play')">Play Quiz</button>
+      <button class="tab" onclick="showTab('create')">Create Quiz</button>
+    </div>
+
+    <div id="playTab">
+      <div id="categorySelect">
+        <div class="quiz-category" onclick="startQuiz('trivia')">
+          <h3>🌍 General Knowledge</h3>
+          <p>Random trivia from around the world</p>
+        </div>
+        <div class="quiz-category" onclick="startQuiz('custom')">
+          <h3>📝 My Custom Quizzes</h3>
+          <p id="customCount">0 questions available</p>
+        </div>
+      </div>
+
+      <div id="quizArea" class="hidden">
+        <div class="card">
+          <div id="loadingMsg" class="loading hidden">Loading questions...</div>
+          
+          <div id="questionArea" class="hidden">
+            <div class="question-header">
+              <span class="question-number" id="questionNum"></span>
+              <span class="score" id="scoreDisplay">Score: 0/0</span>
+            </div>
+            
+            <div class="question-text" id="questionText"></div>
+            
+            <div class="options" id="optionsArea"></div>
+            
+            <button class="btn" id="nextBtn" onclick="nextQuestion()">Next Question</button>
+          </div>
+
+          <div id="resultsArea" class="hidden">
+            <div class="results">
+              <h2>🎉 Quiz Complete!</h2>
+              <div class="results-score" id="finalScore"></div>
+              <button class="btn" onclick="backToCategories()">Back to Categories</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="createTab" class="hidden">
+      <div class="card">
+        <h2 style="margin-bottom: 30px; color: #333;">Create Your Own Questions</h2>
+        
+        <div class="form-group">
+          <label>Question</label>
+          <textarea id="newQuestion" rows="3" placeholder="Enter your question..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Correct Answer</label>
+          <input type="text" id="correctAnswer" placeholder="Correct answer">
+        </div>
+
+        <div class="form-group">
+          <label>Wrong Answer 1</label>
+          <input type="text" id="wrong1" placeholder="First wrong answer">
+        </div>
+
+        <div class="form-group">
+          <label>Wrong Answer 2</label>
+          <input type="text" id="wrong2" placeholder="Second wrong answer">
+        </div>
+
+        <div class="form-group">
+          <label>Wrong Answer 3</label>
+          <input type="text" id="wrong3" placeholder="Third wrong answer">
+        </div>
+
+        <button class="btn" onclick="addCustomQuestion()">Add Question</button>
+
+        <div class="custom-questions">
+          <h3 style="margin-bottom: 15px; color: #333;">Your Questions</h3>
+          <div id="customQuestionsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentQuiz = [];
+    let currentQuestion = 0;
+    let score = 0;
+    let selectedAnswer = null;
+    let customQuestions = JSON.parse(localStorage.getItem('customQuestions') || '[]');
+
+    function showTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      document.getElementById('playTab').classList.toggle('hidden', tab !== 'play');
+      document.getElementById('createTab').classList.toggle('hidden', tab !== 'create');
+      
+      if (tab === 'create') {
+        displayCustomQuestions();
+      }
+    }
+
+    async function startQuiz(type) {
+      document.getElementById('categorySelect').classList.add('hidden');
+      document.getElementById('quizArea').classList.remove('hidden');
+      document.getElementById('loadingMsg').classList.remove('hidden');
+      
+      if (type === 'trivia') {
+        await fetchTriviaQuestions();
+      } else {
+        loadCustomQuiz();
+      }
+      
+      document.getElementById('loadingMsg').classList.add('hidden');
+      currentQuestion = 0;
+      score = 0;
+      
+      if (currentQuiz.length > 0) {
+        showQuestion();
+      } else {
+        alert('No questions available!');
+        backToCategories();
+      }
+    }
+
+    async function fetchTriviaQuestions() {
+      try {
+        const response = await fetch('https://opentdb.com/api.php?amount=10&type=multiple');
+        const data = await response.json();
+        
+        currentQuiz = data.results.map(q => ({
+          question: decodeHTML(q.question),
+          correct: decodeHTML(q.correct_answer),
+          incorrect: q.incorrect_answers.map(a => decodeHTML(a))
+        }));
+      } catch (error) {
+        alert('Failed to load questions. Please try again.');
+        backToCategories();
+      }
+    }
+
+    function decodeHTML(html) {
+      const txt = document.createElement('textarea');
+      txt.innerHTML = html;
+      return txt.value;
+    }
+
+    function loadCustomQuiz() {
+      if (customQuestions.length === 0) {
+        currentQuiz = [];
+        return;
+      }
+      
+      currentQuiz = customQuestions.map(q => ({
+        question: q.question,
+        correct: q.correct,
+        incorrect: q.incorrect
+      }));
+      
+      // Shuffle
+      currentQuiz.sort(() => Math.random() - 0.5);
+    }
+
+    function showQuestion() {
+      document.getElementById('questionArea').classList.remove('hidden');
+      document.getElementById('resultsArea').classList.add('hidden');
+      
+      const q = currentQuiz[currentQuestion];
+      selectedAnswer = null;
+      
+      document.getElementById('questionNum').textContent = `Question ${currentQuestion + 1}/${currentQuiz.length}`;
+      document.getElementById('scoreDisplay').textContent = `Score: ${score}/${currentQuiz.length}`;
+      document.getElementById('questionText').textContent = q.question;
+      
+      const options = [...q.incorrect, q.correct].sort(() => Math.random() - 0.5);
+      const optionsArea = document.getElementById('optionsArea');
+      optionsArea.innerHTML = '';
+      
+      options.forEach(opt => {
+        const div = document.createElement('div');
+        div.className = 'option';
+        div.textContent = opt;
+        div.onclick = () => selectOption(div, opt, q.correct);
+        optionsArea.appendChild(div);
+      });
+      
+      document.getElementById('nextBtn').disabled = true;
+    }
+
+    function selectOption(element, answer, correct) {
+      if (selectedAnswer !== null) return;
+      
+      selectedAnswer = answer;
+      document.querySelectorAll('.option').forEach(opt => {
+        opt.style.pointerEvents = 'none';
+        if (opt.textContent === correct) {
+          opt.classList.add('correct');
+        } else if (opt.textContent === answer) {
+          opt.classList.add('incorrect');
+        }
+      });
+      
+      if (answer === correct) {
+        score++;
+        document.getElementById('scoreDisplay').textContent = `Score: ${score}/${currentQuiz.length}`;
+      }
+      
+      document.getElementById('nextBtn').disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      
+      if (currentQuestion < currentQuiz.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById('questionArea').classList.add('hidden');
+      document.getElementById('resultsArea').classList.remove('hidden');
+      
+      const percentage = Math.round((score / currentQuiz.length) * 100);
+      document.getElementById('finalScore').textContent = `${score}/${currentQuiz.length} (${percentage}%)`;
+    }
+
+    function backToCategories() {
+      document.getElementById('quizArea').classList.add('hidden');
+      document.getElementById('categorySelect').classList.remove('hidden');
+      updateCustomCount();
+    }
+
+    function addCustomQuestion() {
+      const question = document.getElementById('newQuestion').value.trim();
+      const correct = document.getElementById('correctAnswer').value.trim();
+      const wrong1 = document.getElementById('wrong1').value.trim();
+      const wrong2 = document.getElementById('wrong2').value.trim();
+      const wrong3 = document.getElementById('wrong3').value.trim();
+      
+      if (!question || !correct || !wrong1 || !wrong2 || !wrong3) {
+        alert('Please fill in all fields!');
+        return;
+      }
+      
+      customQuestions.push({
+        question,
+        correct,
+        incorrect: [wrong1, wrong2, wrong3]
+      });
+      
+      localStorage.setItem('customQuestions', JSON.stringify(customQuestions));
+      
+      document.getElementById('newQuestion').value = '';
+      document.getElementById('correctAnswer').value = '';
+      document.getElementById('wrong1').value = '';
+      document.getElementById('wrong2').value = '';
+      document.getElementById('wrong3').value = '';
+      
+      displayCustomQuestions();
+      updateCustomCount();
+    }
+
+    function displayCustomQuestions() {
+      const list = document.getElementById('customQuestionsList');
+      list.innerHTML = '';
+      
+      if (customQuestions.length === 0) {
+        list.innerHTML = '<p style="color: #999; text-align: center;">No custom questions yet</p>';
+        return;
+      }
+      
+      customQuestions.forEach((q, index) => {
+        const div = document.createElement('div');
+        div.className = 'custom-question-item';
+        div.innerHTML = `
+          <div><strong>Q:</strong> ${q.question}</div>
+          <button class="delete-btn" onclick="deleteQuestion(${index})">Delete</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function deleteQuestion(index) {
+      if (confirm('Delete this question?')) {
+        customQuestions.splice(index, 1);
+        localStorage.setItem('customQuestions', JSON.stringify(customQuestions));
+        displayCustomQuestions();
+        updateCustomCount();
+      }
+    }
+
+    function updateCustomCount() {
+      document.getElementById('customCount').textContent = `${customQuestions.length} questions available`;
+    }
+
+    updateCustomCount();
+  </script>
+</body>
+  </html>
